@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบฝึกหัด Arduino</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #21262d;
+    --border: #30363d;
+    --accent: #e85d9a;
+    --accent2: #58a6ff;
+    --accent3: #3fb950;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --keyword: #ff7b72;
+    --func: #d2a8ff;
+    --string: #a5d6ff;
+    --number: #79c0ff;
+    --comment: #6e7681;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #1a0a2e 0%, #0d1117 50%, #0a1a2e 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at 30% 50%, rgba(232,93,154,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 50%, rgba(88,166,255,0.08) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(232,93,154,0.15);
+    border: 1px solid rgba(232,93,154,0.4);
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+  header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #fff 0%, #e85d9a 50%, #58a6ff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+  }
+  header p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+
+  /* Tabs */
+  .tabs-wrapper {
+    max-width: 960px;
+    margin: 2rem auto 0;
+    padding: 0 1.5rem;
+  }
+  .tabs {
+    display: flex;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0;
+  }
+  .tab-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 0.75rem 1.5rem;
+    cursor: pointer;
+    border-radius: 8px 8px 0 0;
+    border: 1px solid transparent;
+    border-bottom: none;
+    position: relative;
+    bottom: -1px;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { color: var(--text); background: var(--surface2); }
+  .tab-btn.active {
+    color: var(--accent);
+    background: var(--surface);
+    border-color: var(--border);
+    border-bottom-color: var(--surface);
+  }
+  .tab-btn .tab-num {
+    display: inline-block;
+    background: rgba(232,93,154,0.2);
+    color: var(--accent);
+    font-size: 0.7rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: 20px;
+    margin-right: 0.4rem;
+    font-weight: 700;
+  }
+  .tab-btn.active .tab-num { background: rgba(232,93,154,0.3); }
+
+  /* Content */
+  .content {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 1.5rem;
+  }
+  .tab-panel { display: none; animation: fadeIn 0.3s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Section title */
+  .section-header {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .section-header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: linear-gradient(180deg, var(--accent), var(--accent2));
+    border-radius: 4px 0 0 4px;
+  }
+  .section-header h2 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+  .section-header p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  .vars-row {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+  .var-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.4rem 0.8rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+  }
+  .var-chip span { color: var(--accent); font-weight: 600; }
+
+  /* Exercise list */
+  .exercise-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+  @media (max-width: 600px) { .exercise-grid { grid-template-columns: 1fr; } }
+  .ex-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .ex-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .ex-num {
+    background: linear-gradient(135deg, var(--accent), #c0356e);
+    color: white;
+    font-weight: 700;
+    font-size: 0.8rem;
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .ex-body { flex: 1; }
+  .ex-expr {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9rem;
+    color: var(--accent2);
+    margin-bottom: 0.25rem;
+  }
+  .ex-result {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  .ex-result strong { color: var(--accent3); }
+
+  /* Code block */
+  .code-block {
+    background: #010409;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+  }
+  .code-header {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .code-header .file-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .code-header .file-name::before {
+    content: '⬡';
+    color: var(--accent2);
+    font-size: 1rem;
+  }
+  .copy-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'Sarabun', sans-serif;
+    transition: all 0.2s;
+  }
+  .copy-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+  .copy-btn.copied { border-color: var(--accent3); color: var(--accent3); }
+  pre {
+    padding: 1.5rem;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    line-height: 1.8;
+    tab-size: 2;
+  }
+  .kw { color: var(--keyword); }
+  .fn { color: #ffa657; }
+  .str { color: var(--string); }
+  .num { color: var(--number); }
+  .cm { color: var(--comment); font-style: italic; }
+  .cls { color: #ffa657; }
+  .var { color: var(--text); }
+  .op { color: var(--text-muted); }
+
+  /* Result table */
+  .result-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .result-table th {
+    background: var(--surface2);
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border);
+  }
+  .result-table td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid rgba(48,54,61,0.5);
+    font-size: 0.9rem;
+  }
+  .result-table tr:last-child td { border-bottom: none; }
+  .result-table tr:hover td { background: var(--surface2); }
+  .result-table .mono { font-family: 'JetBrains Mono', monospace; }
+  .badge-result {
+    display: inline-block;
+    background: rgba(63,185,80,0.15);
+    color: var(--accent3);
+    border: 1px solid rgba(63,185,80,0.3);
+    padding: 0.15rem 0.6rem;
+    border-radius: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .badge-bool {
+    background: rgba(88,166,255,0.15);
+    color: var(--accent2);
+    border-color: rgba(88,166,255,0.3);
+  }
+
+  /* Grade table for 2.2 */
+  .grade-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+  }
+  .grade-table th {
+    background: var(--surface2);
+    padding: 0.75rem 1rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .grade-table td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid rgba(48,54,61,0.5);
+    font-size: 0.9rem;
+  }
+  .grade-table tr:last-child td { border-bottom: none; }
+  .grade-table tr:hover td { background: var(--surface2); }
+  .grade-pill {
+    display: inline-block;
+    padding: 0.2rem 0.7rem;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+  .g4 { background: rgba(63,185,80,0.2); color: #3fb950; border: 1px solid rgba(63,185,80,0.4); }
+  .g35 { background: rgba(88,166,255,0.2); color: #58a6ff; border: 1px solid rgba(88,166,255,0.4); }
+  .g3 { background: rgba(88,166,255,0.15); color: #79c0ff; border: 1px solid rgba(88,166,255,0.3); }
+  .g25 { background: rgba(232,93,154,0.15); color: #f0883e; border: 1px solid rgba(240,136,62,0.3); }
+  .g2 { background: rgba(240,136,62,0.15); color: #f0883e; border: 1px solid rgba(240,136,62,0.3); }
+  .g15 { background: rgba(255,123,114,0.15); color: #ff7b72; border: 1px solid rgba(255,123,114,0.3); }
+  .g1 { background: rgba(255,123,114,0.1); color: #ffa198; border: 1px solid rgba(255,161,152,0.3); }
+  .g0 { background: rgba(139,148,158,0.15); color: #8b949e; border: 1px solid rgba(139,148,158,0.3); }
+  .gerr { background: rgba(232,93,154,0.2); color: var(--accent); border: 1px solid rgba(232,93,154,0.4); }
+
+  /* Grade Calculator */
+  .calc-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .calc-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+  }
+  .calc-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+  }
+  .calc-subtitle {
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    margin-bottom: 1.2rem;
+  }
+  .calc-input-row {
+    display: flex;
+    gap: 1.5rem;
+    align-items: flex-end;
+    flex-wrap: wrap;
+  }
+  .calc-input-wrap { flex: 0 0 160px; }
+  .calc-label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .calc-input {
+    width: 100%;
+    background: #010409;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.4rem;
+    font-weight: 600;
+    padding: 0.6rem 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+    -moz-appearance: textfield;
+  }
+  .calc-input::-webkit-outer-spin-button,
+  .calc-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .calc-input:focus { border-color: var(--accent2); }
+  .calc-slider-wrap { flex: 1; min-width: 200px; }
+  .calc-slider {
+    width: 100%;
+    -webkit-appearance: none;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--surface2);
+    outline: none;
+    cursor: pointer;
+    margin-bottom: 0.4rem;
+  }
+  .calc-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    cursor: pointer;
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 8px rgba(232,93,154,0.5);
+  }
+  .slider-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  /* Result box */
+  .grade-result {
+    margin-top: 1.5rem;
+    border-radius: 12px;
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    animation: popIn 0.35s cubic-bezier(0.34,1.56,0.64,1);
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .grade-result.hidden { display: none; }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.92) translateY(8px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .grade-big {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .grade-info { flex: 1; }
+  .grade-label {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+    opacity: 0.8;
+  }
+  .grade-serial {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9rem;
+    opacity: 0.9;
+    margin-bottom: 0.4rem;
+  }
+  .grade-bar-wrap {
+    height: 6px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 0.6rem;
+  }
+  .grade-bar {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+  /* color themes per grade */
+  .res-4   { background: rgba(63,185,80,0.12); border: 1px solid rgba(63,185,80,0.35); color: #3fb950; }
+  .res-35  { background: rgba(88,166,255,0.12); border: 1px solid rgba(88,166,255,0.35); color: #58a6ff; }
+  .res-3   { background: rgba(121,192,255,0.1); border: 1px solid rgba(121,192,255,0.3); color: #79c0ff; }
+  .res-25  { background: rgba(240,136,62,0.1); border: 1px solid rgba(240,136,62,0.3); color: #f0883e; }
+  .res-2   { background: rgba(240,136,62,0.1); border: 1px solid rgba(240,136,62,0.3); color: #f0883e; }
+  .res-15  { background: rgba(255,123,114,0.1); border: 1px solid rgba(255,123,114,0.3); color: #ff7b72; }
+  .res-1   { background: rgba(255,161,152,0.08); border: 1px solid rgba(255,161,152,0.25); color: #ffa198; }
+  .res-0   { background: rgba(139,148,158,0.1); border: 1px solid rgba(139,148,158,0.25); color: #8b949e; }
+  .res-err { background: rgba(232,93,154,0.1); border: 1px solid rgba(232,93,154,0.35); color: var(--accent); }
+
+
+  .info-note {
+    background: rgba(88,166,255,0.08);
+    border: 1px solid rgba(88,166,255,0.25);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    font-size: 0.88rem;
+    color: #a5d6ff;
+    margin-bottom: 1.5rem;
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+  .info-note::before { content: 'ℹ'; font-size: 1rem; flex-shrink: 0; margin-top: 0.05rem; }
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">Arduino Programming</div>
+  <h1>แบบฝึกหัดบทที่ 2</h1>
+  <p>ตัวแปร, ตัวดำเนินการ และ Control Structure</p>
+</header>
+
+<div class="tabs-wrapper">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tab21', this)">
+      <span class="tab-num">2.1</span> ตัวแปรและตัวดำเนินการ
+    </button>
+    <button class="tab-btn" onclick="switchTab('tab22', this)">
+      <span class="tab-num">2.2</span> Control Structure
+    </button>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- TAB 2.1 -->
+  <div id="tab21" class="tab-panel active">
+    <div class="section-header">
+      <h2>แบบฝึกหัด 2.1 — ตัวแปรและตัวดำเนินการ</h2>
+      <p>กำหนดให้ a, b และ c เป็นตัวแปรชนิดจำนวนเต็ม จงหาผลลัพธ์จากนิพจน์ต่อไปนี้ แสดงสมการและผลลัพธ์ออกทาง Serial monitor</p>
+      <div class="vars-row">
+        <div class="var-chip"><span>a</span> = 8</div>
+        <div class="var-chip"><span>b</span> = 3</div>
+        <div class="var-chip"><span>c</span> = 2</div>
+      </div>
+    </div>
+
+    <div class="exercise-grid">
+      <div class="ex-card"><div class="ex-num">1</div><div class="ex-body"><div class="ex-expr">a + b - c</div><div class="ex-result">ผลลัพธ์: <strong>9</strong></div></div></div>
+      <div class="ex-card"><div class="ex-num">2</div><div class="ex-body"><div class="ex-expr">2*b + 3*(a-c)</div><div class="ex-result">ผลลัพธ์: <strong>24</strong></div></div></div>
+      <div class="ex-card"><div class="ex-num">3</div><div class="ex-body"><div class="ex-expr">a / b</div><div class="ex-result">ผลลัพธ์: <strong>2</strong> (int)</div></div></div>
+      <div class="ex-card"><div class="ex-num">4</div><div class="ex-body"><div class="ex-expr">a % b</div><div class="ex-result">ผลลัพธ์: <strong>2</strong></div></div></div>
+      <div class="ex-card"><div class="ex-num">5</div><div class="ex-body"><div class="ex-expr">a * b / c</div><div class="ex-result">ผลลัพธ์: <strong>12</strong></div></div></div>
+      <div class="ex-card"><div class="ex-num">6</div><div class="ex-body"><div class="ex-expr">a * (b / c)</div><div class="ex-result">ผลลัพธ์: <strong>8</strong></div></div></div>
+      <div class="ex-card"><div class="ex-num">7</div><div class="ex-body"><div class="ex-expr">a * (c % b)</div><div class="ex-result">ผลลัพธ์: <strong>16</strong></div></div></div>
+      <div class="ex-card"><div class="ex-num">8</div><div class="ex-body"><div class="ex-expr">b &lt; c</div><div class="ex-result">ผลลัพธ์: <strong>0 (false)</strong></div></div></div>
+      <div class="ex-card"><div class="ex-num">9</div><div class="ex-body"><div class="ex-expr">a&gt;c &amp;&amp; c!=b</div><div class="ex-result">ผลลัพธ์: <strong>1 (true)</strong></div></div></div>
+      <div class="ex-card"><div class="ex-num">10</div><div class="ex-body"><div class="ex-expr">c==b || c&lt;a</div><div class="ex-result">ผลลัพธ์: <strong>1 (true)</strong></div></div></div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <span class="file-name">exercise_2_1.ino</span>
+        <button class="copy-btn" onclick="copyCode('code21', this)">คัดลอกโค้ด</button>
+      </div>
+      <pre id="code21"><span class="kw">int</span> <span class="var">a</span> <span class="op">=</span> <span class="num">8</span>, <span class="var">b</span> <span class="op">=</span> <span class="num">3</span>, <span class="var">c</span> <span class="op">=</span> <span class="num">2</span>;
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="cls">Serial</span>.<span class="fn">begin</span>(<span class="num">9600</span>);
+
+  <span class="cm">// 1) a+b-c</span>
+  <span class="cls">Serial</span>.<span class="fn">print</span>(<span class="str">"1) a+b-c = "</span>);
+  <span class="cls">Serial</span>.<span class="fn">println</span>(<span class="var">a</span> <span class="op">+</span> <span class="var">b</span> <span class="op">-</span> <span class="var">c</span>);
+
+  <span class="cm">// 2) 2*b+3*(a-c)</span>
+  <span class="cls">Serial</span>.<span class="fn">print</span>(<span class="str">"2) 2*b+3*(a-c) = "</span>);
+  <span class="cls">Serial</span>.<span class="fn">println</span>(<span class="num">2</span> <span class="op">*</span> <span class="var">b</span> <span class="op">+</span> <span class="num">3</span> <span class="op">*</span> (<span class="var">a</span> <span class="op">-</span> <span class="var">c</span>));
+
+  <span class="cm">// 3) a/b</span>
+  <span class="cls">Serial</span>.<span class="fn">print</span>(<span class="str">"3) a/b = "</span>);
+  <span class="cls">Serial</span>.<span class="fn">println</span>(<span class="var">a</span> <span class="op">/</span> <span class="var">b</span>);
+
+  <span class="cm">// 4) a%b</span>
+  <span class="cls">Serial</span>.<span class="fn">print</span>(<span class="str">"4) a%b = "</span>);
+  <span class="cls">Serial</span>.<span class="fn">println</span>(<span class="var">a</span> <span class="op">%</span> <span class="var">b</span>);
+
+  <span class="cm">// 5) a*b/c</span>
+  <span class="cls">Serial</span>.<span class="fn">print</span>(<span class="str">"5) a*b/c = "</span>);
+  <span class="cls">Serial</span>.<span class="fn">println</span>(<span class="var">a</span> <span class="op">*</span> <span class="var">b</span> <span class="op">/</span> <span class="var">c</span>);
+
+  <span class="cm">// 6) a*(b/c)</span>
+  <span class="cls">Serial</span>.<span class="fn">print</span>(<span class="str">"6) a*(b/c) = "</span>);
+  <span class="cls">Serial</span>.<span class="fn">println</span>(<span class="var">a</span> <span class="op">*</span> (<span class="var">b</span> <span class="op">/</span> <span class="var">c</span>));
+
+  <span class="cm">// 7) a*(c%b)</span>
+  <span class="cls">Serial</span>.<span class="fn">print</span>(<span class="str">"7) a*(c%b) = "</span>);
+  <span class="cls">Serial</span>.<span class="fn">println</span>(<span class="var">a</span> <span class="op">*</span> (<span class="var">c</span> <span class="op">%</span> <span class="var">b</span>));
+
+  <span class="cm">// 8) b&lt;c</span>
+  <span class="cls">Serial</span>.<span class="fn">print</span>(<span class="str">"8) b&lt;c = "</span>);
+  <span class="cls">Serial</span>.<span class="fn">println</span>(<span class="var">b</span> <span class="op">&lt;</span> <span class="var">c</span>);
+
+  <span class="cm">// 9) a&gt;c &amp;&amp; c!=b</span>
+  <span class="cls">Serial</span>.<span class="fn">print</span>(<span class="str">"9) a>c &amp;&amp; c!=b = "</span>);
+  <span class="cls">Serial</span>.<span class="fn">println</span>(<span class="var">a</span> <span class="op">&gt;</span> <span class="var">c</span> <span class="op">&amp;&amp;</span> <span class="var">c</span> <span class="op">!=</span> <span class="var">b</span>);
+
+  <span class="cm">// 10) c==b || c&lt;a</span>
+  <span class="cls">Serial</span>.<span class="fn">print</span>(<span class="str">"10) c==b || c&lt;a = "</span>);
+  <span class="cls">Serial</span>.<span class="fn">println</span>(<span class="var">c</span> <span class="op">==</span> <span class="var">b</span> <span class="op">||</span> <span class="var">c</span> <span class="op">&lt;</span> <span class="var">a</span>);
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+}</pre>
+    </div>
+
+    <table class="result-table">
+      <thead>
+        <tr><th>#</th><th>นิพจน์</th><th>ผลลัพธ์</th><th>หมายเหตุ</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td class="mono">a+b-c</td><td><span class="badge-result">9</span></td><td>8+3-2</td></tr>
+        <tr><td>2</td><td class="mono">2*b+3*(a-c)</td><td><span class="badge-result">24</span></td><td>6+18</td></tr>
+        <tr><td>3</td><td class="mono">a/b</td><td><span class="badge-result">2</span></td><td>หารเต็ม (int)</td></tr>
+        <tr><td>4</td><td class="mono">a%b</td><td><span class="badge-result">2</span></td><td>เศษของ 8÷3</td></tr>
+        <tr><td>5</td><td class="mono">a*b/c</td><td><span class="badge-result">12</span></td><td>24÷2</td></tr>
+        <tr><td>6</td><td class="mono">a*(b/c)</td><td><span class="badge-result">8</span></td><td>b/c=1 (int)</td></tr>
+        <tr><td>7</td><td class="mono">a*(c%b)</td><td><span class="badge-result">16</span></td><td>c%b=2, 8×2</td></tr>
+        <tr><td>8</td><td class="mono">b&lt;c</td><td><span class="badge-result badge-bool">0 (false)</span></td><td>3 ไม่น้อยกว่า 2</td></tr>
+        <tr><td>9</td><td class="mono">a&gt;c &amp;&amp; c!=b</td><td><span class="badge-result badge-bool">1 (true)</span></td><td>ทั้งสองเงื่อนไขจริง</td></tr>
+        <tr><td>10</td><td class="mono">c==b || c&lt;a</td><td><span class="badge-result badge-bool">1 (true)</span></td><td>c&lt;a เป็นจริง</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- TAB 2.2 -->
+  <div id="tab22" class="tab-panel">
+    <div class="section-header">
+      <h2>แบบฝึกหัด 2.2 — Control Structure</h2>
+      <p>กำหนดการตรวจสอบเงื่อนไขดังนี้: รับค่าคะแนนนักเรียน แล้วแสดงเกรดผ่าน Serial Monitor โดยใช้โครงสร้าง if-else if</p>
+    </div>
+
+    <div class="info-note">
+      นักเรียนสามารถแสดงผลจากการตรวจสอบเป็นไปในรูปแบบอื่นๆ ได้นอกจากการแสดงเป็นข้อความ เช่น การแสดงผ่าน LED หรือ Display
+    </div>
+
+    <!-- Grade Calculator -->
+    <div class="calc-card">
+      <div class="calc-title">🎯 ทดสอบระบบเกรด</div>
+      <p class="calc-subtitle">กรอกคะแนนเพื่อดูผลลัพธ์ที่โปรแกรมจะแสดงออกมา</p>
+      <div class="calc-input-row">
+        <div class="calc-input-wrap">
+          <label class="calc-label">คะแนน (0 – 100)</label>
+          <input type="number" id="scoreInput" class="calc-input" placeholder="เช่น 75" min="0" max="100" oninput="calcGrade(this.value)">
+        </div>
+        <div class="calc-slider-wrap">
+          <input type="range" id="scoreSlider" class="calc-slider" min="0" max="100" value="50" oninput="syncSlider(this.value)">
+          <div class="slider-labels"><span>0</span><span>50</span><span>100</span></div>
+        </div>
+      </div>
+      <div id="gradeResult" class="grade-result hidden"></div>
+    </div>
+
+    <table class="grade-table">
+      <thead>
+        <tr><th>เงื่อนไข</th><th>ช่วงคะแนน</th><th>เกรด</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>ตรวจสอบว่าคะแนนถูกต้อง</td><td>0 – 100</td><td><span class="grade-pill gerr">ข้อผิดพลาด</span></td></tr>
+        <tr><td>ข้อ 2</td><td>80 – 100</td><td><span class="grade-pill g4">4</span></td></tr>
+        <tr><td>ข้อ 3</td><td>75 – 79</td><td><span class="grade-pill g35">3.5</span></td></tr>
+        <tr><td>ข้อ 4</td><td>70 – 74</td><td><span class="grade-pill g3">3.0</span></td></tr>
+        <tr><td>ข้อ 5</td><td>65 – 69</td><td><span class="grade-pill g25">2.5</span></td></tr>
+        <tr><td>ข้อ 6</td><td>60 – 64</td><td><span class="grade-pill g2">2</span></td></tr>
+        <tr><td>ข้อ 7</td><td>55 – 59</td><td><span class="grade-pill g15">1.5</span></td></tr>
+        <tr><td>ข้อ 8</td><td>50 – 54</td><td><span class="grade-pill g1">1</span></td></tr>
+        <tr><td>ข้อ 9</td><td>น้อยกว่า 50</td><td><span class="grade-pill g0">0</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="code-block">
+      <div class="code-header">
+        <span class="file-name">exercise_2_2.ino</span>
+        <button class="copy-btn" onclick="copyCode('code22', this)">คัดลอกโค้ด</button>
+      </div>
+      <pre id="code22"><span class="kw">int</span> <span class="var">คะแนน</span> <span class="op">=</span> <span class="num">72</span>; <span class="cm">// เปลี่ยนค่าคะแนนได้ที่นี่</span>
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  <span class="cls">Serial</span>.<span class="fn">begin</span>(<span class="num">9600</span>);
+
+  <span class="cm">// ข้อ 1: ตรวจสอบว่าคะแนนอยู่ในช่วง 0-100</span>
+  <span class="kw">if</span> (<span class="var">คะแนน</span> <span class="op">&lt;</span> <span class="num">0</span> <span class="op">||</span> <span class="var">คะแนน</span> <span class="op">&gt;</span> <span class="num">100</span>) {
+    <span class="cls">Serial</span>.<span class="fn">println</span>(<span class="str">"ข้อผิดพลาด: คะแนนต้องอยู่ระหว่าง 0 ถึง 100"</span>);
+    <span class="kw">return</span>;
+  }
+
+  <span class="cm">// ข้อ 2-9: ตรวจสอบเกรด</span>
+  <span class="kw">if</span> (<span class="var">คะแนน</span> <span class="op">&gt;=</span> <span class="num">80</span> <span class="op">&amp;&amp;</span> <span class="var">คะแนน</span> <span class="op">&lt;=</span> <span class="num">100</span>) {
+    <span class="cls">Serial</span>.<span class="fn">println</span>(<span class="str">"Your grade is 4"</span>);
+  } <span class="kw">else if</span> (<span class="var">คะแนน</span> <span class="op">&gt;=</span> <span class="num">75</span> <span class="op">&amp;&amp;</span> <span class="var">คะแนน</span> <span class="op">&lt;=</span> <span class="num">79</span>) {
+    <span class="cls">Serial</span>.<span class="fn">println</span>(<span class="str">"Your grade is 3.5"</span>);
+  } <span class="kw">else if</span> (<span class="var">คะแนน</span> <span class="op">&gt;=</span> <span class="num">70</span> <span class="op">&amp;&amp;</span> <span class="var">คะแนน</span> <span class="op">&lt;=</span> <span class="num">74</span>) {
+    <span class="cls">Serial</span>.<span class="fn">println</span>(<span class="str">"Your grade is 3.0"</span>);
+  } <span class="kw">else if</span> (<span class="var">คะแนน</span> <span class="op">&gt;=</span> <span class="num">65</span> <span class="op">&amp;&amp;</span> <span class="var">คะแนน</span> <span class="op">&lt;=</span> <span class="num">69</span>) {
+    <span class="cls">Serial</span>.<span class="fn">println</span>(<span class="str">"Your grade is 2.5"</span>);
+  } <span class="kw">else if</span> (<span class="var">คะแนน</span> <span class="op">&gt;=</span> <span class="num">60</span> <span class="op">&amp;&amp;</span> <span class="var">คะแนน</span> <span class="op">&lt;=</span> <span class="num">64</span>) {
+    <span class="cls">Serial</span>.<span class="fn">println</span>(<span class="str">"Your grade is 2"</span>);
+  } <span class="kw">else if</span> (<span class="var">คะแนน</span> <span class="op">&gt;=</span> <span class="num">55</span> <span class="op">&amp;&amp;</span> <span class="var">คะแนน</span> <span class="op">&lt;=</span> <span class="num">59</span>) {
+    <span class="cls">Serial</span>.<span class="fn">println</span>(<span class="str">"Your grade is 1.5"</span>);
+  } <span class="kw">else if</span> (<span class="var">คะแนน</span> <span class="op">&gt;=</span> <span class="num">50</span> <span class="op">&amp;&amp;</span> <span class="var">คะแนน</span> <span class="op">&lt;=</span> <span class="num">54</span>) {
+    <span class="cls">Serial</span>.<span class="fn">println</span>(<span class="str">"Your grade is 1"</span>);
+  } <span class="kw">else</span> {
+    <span class="cls">Serial</span>.<span class="fn">println</span>(<span class="str">"Your grade is 0"</span>);
+  }
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+}</pre>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function switchTab(panelId, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(panelId).classList.add('active');
+  btn.classList.add('active');
+}
+
+function syncSlider(val) {
+  document.getElementById('scoreInput').value = val;
+  calcGrade(val);
+}
+
+function calcGrade(val) {
+  const slider = document.getElementById('scoreSlider');
+  const result = document.getElementById('gradeResult');
+  const score = parseInt(val);
+
+  if (val === '' || isNaN(score)) {
+    result.className = 'grade-result hidden';
+    return;
+  }
+
+  slider.value = Math.min(100, Math.max(0, score));
+
+  let grade, cls, emoji, msg;
+
+  if (score < 0 || score > 100) {
+    grade = 'ERROR';
+    cls = 'res-err';
+    emoji = '⚠️';
+    msg = 'ข้อผิดพลาด: คะแนนต้องอยู่ระหว่าง 0 ถึง 100';
+  } else if (score >= 80) {
+    grade = '4'; cls = 'res-4'; emoji = '🏆'; msg = 'ยอดเยี่ยม! ผลการเรียนดีมาก';
+  } else if (score >= 75) {
+    grade = '3.5'; cls = 'res-35'; emoji = '🌟'; msg = 'ดีมาก! ใกล้ถึงเกรดสูงสุดแล้ว';
+  } else if (score >= 70) {
+    grade = '3.0'; cls = 'res-3'; emoji = '👍'; msg = 'ดี! ผลการเรียนอยู่ในเกณฑ์ดี';
+  } else if (score >= 65) {
+    grade = '2.5'; cls = 'res-25'; emoji = '📘'; msg = 'ค่อนข้างดี อีกนิดก็ถึงเกรด 3 แล้ว';
+  } else if (score >= 60) {
+    grade = '2'; cls = 'res-2'; emoji = '📗'; msg = 'ผ่าน ยังมีที่ให้พัฒนาได้อีก';
+  } else if (score >= 55) {
+    grade = '1.5'; cls = 'res-15'; emoji = '📙'; msg = 'ผ่าน แต่ควรพัฒนาให้ดีขึ้น';
+  } else if (score >= 50) {
+    grade = '1'; cls = 'res-1'; emoji = '📕'; msg = 'ผ่านขั้นต่ำ ต้องพยายามมากขึ้น';
+  } else {
+    grade = '0'; cls = 'res-0'; emoji = '❌'; msg = 'ไม่ผ่าน คะแนนต่ำกว่า 50';
+  }
+
+  const barWidth = score < 0 ? 0 : Math.min(score, 100);
+  const serialText = grade === 'ERROR'
+    ? `Serial.println("${msg}");`
+    : `Serial.println("Your grade is ${grade}");`;
+
+  result.className = `grade-result ${cls}`;
+  result.innerHTML = `
+    <div class="grade-big">${grade}</div>
+    <div class="grade-info">
+      <div class="grade-label">${emoji} ผลลัพธ์สำหรับคะแนน ${isNaN(score) ? '-' : score} คะแนน</div>
+      <div class="grade-serial">${serialText}</div>
+      <div style="font-size:0.85rem;opacity:0.75">${msg}</div>
+      <div class="grade-bar-wrap">
+        <div class="grade-bar" style="width:${barWidth}%; background: currentColor;"></div>
+      </div>
+    </div>
+  `;
+}
+
+function copyCode(id, btn) {
+  const pre = document.getElementById(id);
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ คัดลอกแล้ว';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'คัดลอกโค้ด';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+</script>
+
+</body>
+</html>
